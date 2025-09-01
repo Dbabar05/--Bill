@@ -4,10 +4,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const buildRowHTML = () => `
     <tr>
-      <td><input type="number" class="small-input noBox" min="0" step="1" /></td>
-      <td><input type="number" class="small-input oneBoxWeight" min="0" step="0.01" /></td>
+      <td><input type="number" class="small-input noBox"/></td>
+      <td><input type="number" class="small-input oneBoxWeight" /></td>
       <td><input type="number" class="large-input totalWeight" readonly /></td>
-      <td><input type="number" class="small-input rate" min="0" step="0.01" /></td>
+      <td><input type="number" class="small-input rate"/></td>
       <td><input type="number" class="large-input amount" readonly /></td>
     </tr>
   `;
@@ -43,10 +43,28 @@ function cloneForPDF(element) {
   // Replace all inputs with their values
   clone.querySelectorAll("input").forEach(input => {
     const span = document.createElement("span");
-    span.textContent = input.value || ""; 
+
+    // ✅ hide 0 and 0.00
+    let val = input.value?.trim();
+    if (val === "0" || val === "0.00" || val === "0.0") {
+      val = "";  // show blank instead of 0
+    }
+
+    span.textContent = val || ""; 
     span.style.display = "inline-block";
     span.style.minWidth = (input.offsetWidth || 40) + "px"; // keep layout
     input.replaceWith(span);
+  });
+
+  // ✅ Remove Add Row, Print, Save buttons from PDF version
+  clone.querySelectorAll("button, .no-pdf").forEach(btn => btn.remove());
+
+  // ✅ Replace text "0" / "0.00" with blank in totals, cells, etc.
+  clone.querySelectorAll("span, td, th, div").forEach(el => {
+    const txt = el.textContent.trim();
+    if (txt === "0" || txt === "0.00" || txt === "0.0") {
+      el.textContent = "";
+    }
   });
 
   return clone;
@@ -69,7 +87,7 @@ function cloneForPDF(element) {
       filename: `${name}_${date}.pdf`,
       image: { type: 'jpeg', quality: 1.0 },
       html2canvas: { scale: 2.5, useCORS: true, scrollY: 0, logging: false },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      jsPDF: { unit: 'mm', format: 'a3', orientation: 'portrait' },
       pagebreak: { mode: ['css', 'legacy'] , avoid: 'tr'}
     };
 
@@ -128,3 +146,4 @@ function updateTotals() {
   const netBalance = subTotal - commTotal - ppTotal - advance;
   document.getElementById("netBalance").innerText = toFixed2(netBalance);
 }
+

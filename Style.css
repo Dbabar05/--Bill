@@ -16,7 +16,7 @@
       break-inside: avoid;
     }
     table td input.small-input {
-      width: 50px;
+      width: 60px;
       border-radius: 3px;
       border: 1px solid #292929;
     }
@@ -69,3 +69,4 @@ input#advance {
       thead { display: table-header-group; }
       tfoot { display: table-footer-group; }
     }
+
